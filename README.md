@@ -29,3 +29,11 @@ Les deux séries de sons ont été synthétisées avec Piper. Les groupes de mil
 - Pour régénérer les banques avec piper-tts 1.9.2, NumPy et FFmpeg, placer les deux modèles ONNX et leurs fichiers .onnx.json dans un même dossier, puis lancer `python scripts/voix.py chemin/vers/ce/dossier`.
 - Fredoka et Nunito sont fournies sous licence SIL Open Font License. Voir les deux fichiers de licence.
 - Les douze portraits originaux ont été générés pour ce jeu. Le décor et le renard sont dessinés en SVG.
+
+## Numération au cycle 2
+
+Le bouton Numération ouvre huit activités déclinées pour le CP (100), le CE1 (1 000) et le CE2 (10 000). La classe sélectionnée est mémorisée par profil, indépendamment de la plage des quatre activités de lecture. Les résultats et les exercices à revoir sont enregistrés par classe et par activité.
+
+La progression s’appuie sur les rubriques « Les nombres entiers » du [programme de mathématiques du cycle 2, BO du 31 octobre 2024](https://www.education.gouv.fr/sites/default/files/document/Bulletin%20officiel%20n%C2%B0%2041%20du%2031%20octobre%202024-404808.pdf). Les choix de présentation, le tirage des questions et le barème relèvent du jeu.
+
+La commande `node scripts/test-num.mjs` contrôle les exercices des trois niveaux.

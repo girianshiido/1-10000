@@ -1,8 +1,8 @@
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 const PREFIX='renard-nombres-';
 const CACHE=PREFIX+VERSION;
 const FILES=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png',
-  'style.css','game.js','players.js',...Array.from({length:12},(_,i)=>'avatars/'+i+'.webp'),'speech.js','numbers.js','update.js','fox.svg','prairie.svg',
+  'style.css','game.js','numeration.js','players.js',...Array.from({length:12},(_,i)=>'avatars/'+i+'.webp'),'speech.js','numbers.js','update.js','fox.svg','prairie.svg',
   'Fredoka600.ttf','Fredoka700.ttf','Nunito800.ttf',
   ...['siwis','tom'].flatMap(name=>['audio/'+name+'.json',...Array.from({length:9},(_,i)=>'audio/'+name+'-'+i+'.bin')])];
 self.addEventListener('install',event=>event.waitUntil((async()=>{

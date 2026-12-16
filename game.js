@@ -1,3 +1,4 @@
+import {keys,activities,domain,exercise} from './numeration.js';
 import {setup,record,keepPrefs} from './players.js';
 import {words,shuffle,spelling,hint} from './numbers.js';
 import {unlock,say,stop} from './speech.js';
@@ -8,7 +9,7 @@ const on = (id,handler)=>$(id).onclick=handler;
 const load = (key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}};
 const legacy=load('numberRange',null);
 const defaults={
-  min:legacy?.min??1,max:legacy?.max??10000,step:legacy?.onlyTens?10:1,
+  level:2,min:legacy?.min??1,max:legacy?.max??10000,step:legacy?.onlyTens?10:1,
   voice:'siwis', rate:1, volume:load('ttsVolume',1), mute:false, praise:true,
   target:load('targetCorrect',10),delay:load('wrongExtraSec',3),repeat:load('repeatTraining',1)!==0
 };
@@ -91,6 +92,23 @@ $('prefs').onsubmit=e=>{
 on('sample',()=>say(shuffle([71,80,143,2380,6971,10000])[0],settings()));
 $('options').onclose=stop;
 
+let problem, sequence;
+function levelMenu(level){
+  [...$('classes').children].forEach((btn,i)=>{
+    btn.setAttribute('aria-pressed',String(level===i));
+    btn.onclick=()=>levelMenu(i);
+  });
+  $('activities').replaceChildren();
+  activities.forEach(([name,...examples],i)=>{
+    const b=document.createElement('button');
+    b.innerHTML='<b>'+name+'</b><small>'+examples[level]+'</small>';
+    b.onclick=()=>{
+      prefs.level=level;save();$('mathMenu').close();start('num'+level+i);
+    };
+    $('activities').append(b);
+  });
+}
+on('math',()=>{levelMenu(prefs.level??2);$('mathMenu').showModal()});
 const tasks={read:'Trouve le nombre en lettres.',write:'Trouve le nombre en chiffres.',spell:'Choisis la bonne orthographe.',train:'Écoute et répète.'};
 let mode, pool, deck, current, right, goal, streak, width, attempts, success, errors;
 let asked, locked, round=0, pos, running, review;
@@ -104,7 +122,7 @@ function cancel(){
 function start(name,redo=null) {
   cancel(); mode=name;review=redo;
   const {min,max,step}=prefs;
-  pool=redo || Array.from({length:Math.floor((max-min)/step)+1},(_,i)=>min+i*step);
+  pool=redo || (keys[name]?domain(name):Array.from({length:Math.floor((max-min)/step)+1},(_,i)=>min+i*step));
   goal=redo?redo.length:prefs.target;
   asked=new Set();errors=new Set();streak=attempts=success=pos=0;width=2;deck=[];current=null;
   $('game').dataset.mode=mode;
@@ -112,7 +130,12 @@ function start(name,redo=null) {
   const train=mode==='train';
   $('lesson').hidden=!train;
   $('feedback').hidden=$('choices').hidden=train;
-  $('listen').hidden=false;
+  $('listen').hidden=!!keys[name];
+  $('figure').hidden=true;
+  $('game').classList.toggle('math',!!keys[name]);
+  $('game').classList.remove('long');
+  $('choices').className='';
+  problem=null;
   screen('game');
   if(train){running=true;lesson()} else question();
 }
@@ -145,6 +168,7 @@ function question(){
   $('question').textContent=mode==='write'?words(current):fmt(current);
   $('feedback').textContent='';
   $('choices').replaceChildren();
+  if(keys[mode])return mathQuestion();
   const label=mode==='write'?fmt:words;
   right=label(current);
   const choices=mode==='spell'?spelling(current):otherNumbers(current).map(label);
@@ -157,6 +181,49 @@ function question(){
   }
   if(mode==='spell')say(current,prefs);
 }
+function mathQuestion(){
+  problem=exercise(mode,current);
+  const {task,prompt,choices,sorted,ticks,k,pos}=problem;
+  right=problem.right;
+  $('task').textContent=task;
+  $('question').textContent=prompt;
+  if(pos!==undefined){
+    let digit=0;
+    $('question').innerHTML=[...prompt].map(c=>/\d/.test(c)&&digit++===pos?'<u>'+c+'</u>':c).join('');
+  }
+  $('figure').hidden=!ticks&&!sorted;
+  $('figure').replaceChildren();
+  if(ticks){
+    const line=document.createElement('div');
+    line.className='ruler';
+    ticks.forEach((v,i)=>{
+      const tick=document.createElement('span');
+      tick.style.left=i*100/6+'%';
+      if(i===k){tick.className='missing';tick.textContent='?'}
+      else if(i===0||i===6)tick.textContent=fmt(v);
+      line.append(tick);
+    });
+    $('figure').append(line);
+  }
+  sequence=[];
+  if(sorted)$('figure').textContent=sorted.map(()=>'…').join('   ');
+  $('choices').className=sorted?'sort':choices.every(x=>x.length<=6)?'short':'';
+  for(const text of choices){
+    const btn=document.createElement('button');
+    btn.textContent=text;
+    btn.onclick=()=>{
+      if(locked)return;
+      if(sorted && text===right){
+        btn.disabled=true;
+        sequence.push(text);
+        $('figure').textContent=sorted.map((_,i)=>sequence[i]??'…').join('   ');
+        if(sequence.length<sorted.length){right=sorted[sequence.length];return}
+      }
+      answer(btn);
+    };
+    $('choices').append(btn);
+  }
+}
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function answer(btn){
   if(locked)return;
@@ -164,7 +231,7 @@ async function answer(btn){
   const id=round;
   const correct=btn.textContent===right;
   for(const b of $('choices').children){
-    if(b.textContent===right)b.classList.add('good');
+    if(b.textContent===right || (correct && problem?.sorted))b.classList.add('good');
     b.setAttribute('aria-disabled','true');
   }
   if(correct){
@@ -176,10 +243,10 @@ async function answer(btn){
     errors.add(current);
     streak=0;width=Math.max(2,width-1);
     btn.classList.add('bad');
-    $('feedback').textContent=mode==='spell'?hint(current,btn.textContent):'La bonne réponse est en vert.';
+    $('feedback').textContent=problem?problem.why:mode==='spell'?hint(current,btn.textContent):'La bonne réponse est en vert.';
   }
   meter(review?attempts:success,goal);
-  const voice=correct?(prefs.praise?say(Math.floor(Math.random()*5),prefs,true):null):say(current,prefs);
+  const voice=correct?(prefs.praise?say(Math.floor(Math.random()*5),prefs,true):null):problem?null:say(current,prefs);
   await Promise.all([wait(correct?1050:prefs.delay*1000),voice]);
   if(id===round)question();
 }
@@ -251,7 +318,9 @@ function finish(){
   $('review').hidden=!errors.size;
   for(const n of errors){
     const b=document.createElement('button');
-    b.innerHTML='<b>'+fmt(n)+'</b> '+words(n);
+    if(keys[mode]){
+      b.textContent=exercise(mode,n).why;b.disabled=true;
+    }else b.innerHTML='<b>'+fmt(n)+'</b> '+words(n);
     b.onclick=()=>say(n,prefs);
     $('errors').append(b);
   }

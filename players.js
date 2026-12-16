@@ -1,3 +1,4 @@
+import {keys} from './numeration.js';
 const $ = id=>document.getElementById(id);
 const key='nombres.joueurs.v1';
 let roster={active:null, players:[]};
@@ -7,7 +8,7 @@ const labels=[
   'Fille aux deux chignons','Garçon blond','Fille à lunettes','Garçon aux cheveux bouclés',
   'Fille aux tresses blondes','Garçon aux cheveux noirs','Fille aux boucles rousses','Garçon à casquette'
 ];
-const titles={read:'Chiffres en lettres',write:'Lettres en chiffres',spell:'Orthographe'};
+const titles={...keys,read:'Chiffres en lettres',write:'Lettres en chiffres',spell:'Orthographe'};
 const src=n=>'avatars/'+n+'.webp';
 export const active=()=>roster.players.find(p=>p.id===roster.active);
 function persist(){
@@ -114,6 +115,7 @@ export function setup(onSelect,onRevise){
     $('stats').replaceChildren();
     for(const [id,title] of Object.entries(titles)){
       const stat=p.stats[id];
+      if(keys[id] && !stat)continue;
       const row=document.createElement('div');
       row.textContent=title+' · '+(stat?stat.good+' / '+stat.total:'—');
       $('stats').append(row);
