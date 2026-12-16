@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 620" preserveAspectRatio="none">
+<defs>
+<linearGradient id="meadow" x2="0" y2="1"><stop stop-color="#c5eb80"/><stop offset="1" stop-color="#7ad483"/></linearGradient>
+<linearGradient id="fir" x2=".15" y2="1"><stop stop-color="#50bf93"/><stop offset="1" stop-color="#148880"/></linearGradient>
+<g id="tree"><path d="M-9 0L-4-143H3L10 0" fill="#86664c"/><path d="M0-276Q4-277 8-267L56-172Q61-160 39-163L75-103Q82-89 51-92L91-38Q100-22 0-23Q-104-22-91-38L-51-92Q-82-89-75-103L-39-163Q-61-160-56-172L-8-267Q-4-277 0-276" fill="url(#fir)"/>
+<path d="M-6-252L-38-177L-21-185M-30-148L-56-106L-28-120M-43-77L-71-41L-35-58" fill="#7fd591" opacity=".8"/>
+<path d="M38-163Q14-157-16-163Q5-147 47-148M52-92Q9-81-39-93Q4-72 64-77" fill="#147874" opacity=".4"/></g>
+<g id="grove"><path fill="#79cec0" d="M0 0q20-98 68-72q54-106 107 3q38-55 71 8q51-88 93 9q28-16 46 52Z"/><path d="M0 0l38-148 32 148 44-202 40 202 18-99 31 99 30-125 26 125 35-156 30 156 26-99 22 99Z" fill="#79cec0"/></g>
+<g id="flower"><path d="M0 46Q3 30 0 0M2 32Q-16 34-17 18Q-1 16 2 32M2 25Q23 22 21 9Q6 10 2 25" stroke="#38a565" stroke-width="3" fill="#38a565"/><path d="M0-6C-15-26 15-26 0-6C20-25 29 4 6-1C31 10 7 28 4 6C1 29-20 15-5 4C-32 6-16-19 0-6" fill="currentColor"/><circle r="6.4" fill="#fcb539"/></g>
+<g id="grass" fill="#52b872"><path d="M-21-17Q-5-14 0-4Q-4-14 4-24L7-5Q15-15 25-13L14 0H-7Z"/></g>
+<g id="bush">
+<path d="M0 0v-120q43-75 87-9q78-51 88 30q55-21 73 43q70-31 93 56" fill="#3ab482"/>
+<path d="M0 0v-63q73-52 125 17q33-25 59 3q42-1 58 43" fill="#208e76"/>
+<path d="M33-23Q-23-80 17-70Q41-63 33-23Q33-84 69-93Q100-76 33-23M177-65Q130-83 151-100Q170-100 177-65Q188-103 206-91Q217-72 177-65M97 0Q48-42 71-45Q94-44 97 0Q115-65 146-41Q151-24 97 0" fill="#64cd84"/>
+<g color="#fffced"><use xlink:href="#flower" transform="translate(72 -121) scale(.8)"/><use xlink:href="#flower" transform="translate(230 -71) scale(.68)"/><use xlink:href="#flower" transform="translate(313 -26) scale(.48)"/></g>
+<g color="#ff9aa7"><use xlink:href="#flower" transform="translate(132 -66)"/><use xlink:href="#flower" transform="translate(35 -87) scale(.7)"/></g>
+</g>
+<g id="far"><use xlink:href="#grove" transform="translate(-60 341)"/><use xlink:href="#grove" transform="translate(223 348) scale(.66)"/><use xlink:href="#grove" transform="translate(416 378) scale(.41)"/></g>
+</defs>
+<path d="M0 106Q107 112 273 252T723 304Q980 351 1172 207T1440 89V620H0" fill="#a2dfcf"/>
+<path d="M0 221Q71 153 212 261T492 320T774 319T1114 292T1440 163V620H0" fill="#8ad8bf"/>
+<use xlink:href="#far"/><use xlink:href="#far" transform="translate(1440) scale(-1 1)"/>
+<path d="M0 279Q220 274 442 370T929 355T1440 265V620H0" fill="#7dd79c"/>
+<use xlink:href="#tree" transform="translate(177 420) scale(.68)"/><use xlink:href="#tree" transform="translate(42 416) scale(1.25)"/><use xlink:href="#tree" transform="translate(1240 393) scale(.54)"/><use xlink:href="#tree" transform="translate(1408 420) scale(1.47)"/><use xlink:href="#tree" transform="translate(1309 430) scale(.87)"/>
+<path fill="url(#meadow)" d="M0 356Q143 318 387 383T839 410T1219 370T1440 379V620H0"/>
+<path d="M613 620C605 538 937 507 834 413C1019 495 726 577 857 620" fill="#fbe6a2" opacity=".84"/>
+<path d="M0 420Q235 416 464 559Q159 493 0 560M1440 424Q1289 425 1056 541Q1245 493 1440 537" fill="#a5e478"/>
+<use xlink:href="#grass" x="203" y="431"/><use xlink:href="#grass" x="365" y="565"/><use xlink:href="#grass" x="523" y="527"/><use xlink:href="#grass" x="1147" y="477"/><use xlink:href="#grass" x="1342" y="411"/><use xlink:href="#grass" x="928" y="584"/>
+<g color="#fffef5"><use xlink:href="#flower" transform="translate(149 453) scale(.72)"/><use xlink:href="#flower" transform="translate(194 474) scale(.48)"/><use xlink:href="#flower" transform="translate(1211 513)"/><use xlink:href="#flower" transform="translate(1091 568) scale(.72)"/><use xlink:href="#flower" transform="translate(458 592) scale(.85)"/><use xlink:href="#flower" transform="translate(511 575) scale(.52)"/></g>
+<use xlink:href="#bush" transform="translate(0 621) scale(1.12)"/><use xlink:href="#bush" transform="translate(1440 621) scale(-.97 1.18)"/>
+</svg>

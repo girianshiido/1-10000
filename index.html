@@ -1,558 +1,163 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <meta name="theme-color" content="#5b4bdb" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Nombres 0–100" />
-  <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>Les nombres de 0 à 100</title>
-  <style>
-    :root{--bg:#f5f7ff;--ink:#17214d;--good:#159c6b;--bad:#e54867;--accent:#5b4bdb;--accent-2:#32bfc1;--card:#ffffff;--line:#e4e5f4}
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{height:100%;margin:0;background:radial-gradient(circle at 5% 0,#e4f8ff 0,transparent 32rem),radial-gradient(circle at 100% 100%,#ece8ff 0,transparent 34rem),var(--bg);font-family:ui-rounded,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);overscroll-behavior:none}
-    body{touch-action:manipulation;-webkit-user-select:none;user-select:none}
-    input,select{font:inherit;-webkit-user-select:text;user-select:text}
-    .app{min-height:100dvh;display:flex;flex-direction:column;position:relative;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-
-    /* score en haut à droite */
-    #score{position:absolute;top:20px;right:20px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid var(--line);box-shadow:0 8px 24px rgba(42,43,103,.10);font-weight:900;color:var(--accent);z-index:2}
-
-    /* menu principal */
-    .menu{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:72px 0 26px}
-    .menu::before{content:'LES NOMBRES';letter-spacing:.18em;font-size:.7rem;font-weight:900;color:var(--accent);margin-bottom:-3px}
-    .menu::after{content:'Choisis une activité pour commencer';font-size:.95rem;color:#62688e;order:-1;margin-top:0}
-    .menu button{padding:16px 20px;border-radius:17px;font-size:1.08rem;font-weight:850;width:min(100%,420px);box-shadow:0 5px 0 rgba(46,39,134,.10);transition:transform .15s ease,box-shadow .15s ease}
-
-    /* Game area layout: center number + options vertically, controls fixed at bottom */
-    #gameArea{display:flex;flex-direction:column;flex:1;min-height:0}
-    .top{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:76px 4px 94px;min-height:0}
-
-    #number{font-size:clamp(56px,12vw,8rem);font-weight:900;line-height:1;margin:0;white-space:nowrap;overflow:visible;-webkit-font-smoothing:antialiased;text-align:center;display:block;color:var(--accent);text-shadow:0 7px 18px rgba(91,75,219,.15)}
-    .word{font-size:1.4rem;font-weight:750;text-align:center;margin-top:0;min-height:2rem;color:#424a75}
-
-    .options{display:flex;flex-direction:column;gap:10px;margin-top:0;align-items:stretch;width:100%;max-width:520px;padding:0 6px}
-    .option{appearance:none;background:var(--card);border-radius:16px;padding:16px;text-align:center;font-size:1.35rem;font-weight:800;border:2px solid var(--line);color:var(--ink);box-shadow:0 5px 0 #dfe1f1;user-select:none;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
-    .option:active{transform:translateY(4px);box-shadow:0 1px 0 #dfe1f1}
-
-    /* controls fixed at bottom */
-    .controls{position:absolute;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:6px 0}
-    .controls .left{display:flex;align-items:center}
-    .controls .right{display:flex;align-items:center}
-
-    button{border-radius:12px;padding:10px 14px;border:none;font-weight:800;font-size:1rem;cursor:pointer}
-    .primary{background:linear-gradient(135deg,var(--accent),#7667fa);color:white}
-    .ghost{background:rgba(255,255,255,.72);border:1px solid var(--line);color:var(--ink)}
-
-    /* clignotement de bord pour bonne réponse mise en évidence */
-    @keyframes blinkOutline { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.0); border-color: var(--good);} 50% { box-shadow: 0 0 0 12px rgba(22,163,74,0.10);} 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0.0); border-color: var(--good);} }
-    .highlight-blink{ border-color: var(--good) !important; animation: blinkOutline 1.6s ease-in-out 0s 2; }
-    .wrong{ border-color: var(--bad) !important; }
-
-    /* overlays */
-    .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(23,33,77,.46);backdrop-filter:blur(5px);z-index:40;padding:20px}
-    .dialog{background:white;padding:22px;border-radius:22px;text-align:center;max-width:min(92%,480px);box-shadow:0 22px 70px rgba(17,22,67,.28)}
-
-    @media (max-width:520px){#score{top:13px;right:13px} #number{font-size:5rem}.option{font-size:1.2rem;padding:14px}.menu button{font-size:1.02rem}.controls{left:14px;right:14px}.dialog{padding:18px 14px}.range-grid button{padding:10px 4px}}
-  .logo-banner{max-width:32%;height:auto;background:transparent;box-shadow:none;border-radius:0;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#9de2fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Les nombres">
+<title>Les nombres de 1 à 10 000</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="Fredoka700.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="update.js" defer></script>
+<script type="module" src="game.js"></script>
 </head>
 <body>
-  <div class="app">
-    <div id="score">0 / 0</div>
-
-    <!-- Menu principal -->
-    <div id="mainMenu" class="menu" aria-hidden="false">
-      <img id="logoImg" src="logo.png" alt="Logo" class="logo-banner" style="display:none">
-      <div id="activeRange" style="font-weight:700;margin-bottom:6px">Plage : 0–100</div>
-      <button id="modeC2L" class="primary">Chiffres → Lettres</button>
-      <button id="modeL2C" class="primary">Lettres → Chiffres</button>
-      <button id="openTraining" class="primary">Entraînement</button>
-      <button id="openRangeMenu" class="ghost">Choix de la plage de nombres</button>
-      <button id="openVoiceMenu" class="ghost">Choix de la voix</button>
-      <button id="openOtherMenu" class="ghost">Autres options</button>
-    </div>
-
-    <!-- Zone de jeu (masquée tant que menu visible) -->
-    <div id="gameArea" style="display:none">
-      <div class="top">
-        <div id="number" aria-live="polite">—</div>
-        <div class="word" id="word">&nbsp;</div>
-
-        <div class="options" id="options" role="list"></div>
-      </div>
-
-      <!-- controls fixed at bottom (Aide à gauche, Menu principal à droite) -->
-      <div class="controls" aria-hidden="false">
-        <div class="left"><button id="btnHelp" class="ghost">Aide</button></div>
-        <div class="right"><button id="btnMenu" class="ghost">Menu principal</button></div>
-      </div>
-
-    </div>
-
-    <!-- panneau plages (overlay) -->
-    <div id="rangeMenu" class="overlay" style="display:none">
-      <div class="dialog">
-        <div style="font-weight:900;margin-bottom:6px">Choix de la plage de nombres</div>
-        <div style="margin-bottom:8px">Plages prédéfinies</div>
-        <div class="range-grid" id="rangeButtons" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px"></div>
-        <button id="btnAll" class="ghost" style="width:100%">Tous les nombres (0–100)</button>
-        <button id="btnTens" class="ghost" style="width:100%">Uniquement les dizaines (10,20,...,100)</button>
-
-        <div style="height:12px"></div>
-        <div style="font-weight:700;margin-bottom:6px">Choix personnalisé</div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <input id="customMin" type="number" min="0" max="100" placeholder="Min" style="flex:1;padding:8px;border-radius:8px;border:1px solid #eef7ff">
-          <input id="customMax" type="number" min="0" max="100" placeholder="Max" style="flex:1;padding:8px;border-radius:8px;border:1px solid #eef7ff">
-        </div>
-        <div style="display:flex;gap:8px;margin-top:8px;justify-content:center">
-          <button id="btnCustomSet" class="primary">Valider</button>
-          <button id="btnRangeBack" class="ghost">Retour au menu</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- panneau autres options (overlay) -->
-    <div id="otherMenu" class="overlay" style="display:none">
-      <div class="dialog">
-        <div style="font-weight:900;margin-bottom:6px">Autres options</div>
-        <div style="display:flex;flex-direction:column;gap:8px;min-width:260px">
-          <label for="targetCorrect">Réponses justes pour terminer la partie (1–100)</label>
-          <input id="targetCorrect" type="number" min="1" max="100" step="1" style="padding:8px;border-radius:8px;border:1px solid #eef7ff" />
-
-          <label for="wrongSec">Durée d'affichage après une erreur (secondes, min 1)</label>
-          <input id="wrongSec" type="number" min="1" max="30" step="1" style="padding:8px;border-radius:8px;border:1px solid #eef7ff" />
-
-          <label for="repeatTrainingChk">Répéter le nombre en mode Entraînement</label>
-          <div style="display:flex;align-items:center;gap:8px">
-            <input id="repeatTrainingChk" type="checkbox" />
-            <span style="font-size:0.95rem;color:#304b6b">Cocher pour répéter deux fois (2×)</span>
-          </div>
-
-          <div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
-            <button id="btnOtherSave" class="primary">Enregistrer</button>
-            <button id="btnOtherBack" class="ghost">Retour au menu</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- panneau voix (overlay) -->
-    <div id="voiceMenu" class="overlay" style="display:none">
-      <div class="dialog">
-        <div style="font-weight:900;margin-bottom:6px">Choix de la voix</div>
-        <div class="voice-panel" style="display:flex;flex-direction:column;gap:8px;min-width:260px">
-          <label for="voiceSelect">Voix françaises disponibles</label>
-          <select id="voiceSelect" aria-label="Voix française"></select>
-
-          <label for="rateRange">Vitesse (<span id="rateVal">0.95</span>)</label>
-          <input id="rateRange" type="range" min="0.6" max="1.4" step="0.01" value="0.95">
-
-          <label for="volumeRange">Volume (<span id="volumeVal">1.00</span>)</label>
-          <input id="volumeRange" type="range" min="0.0" max="1.0" step="0.01" value="1.00">
-
-          <div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
-            <button id="btnPlayRandom" class="primary">Écouter un nombre aléatoire</button>
-            <button id="btnVoiceBack" class="ghost">Retour au menu</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <template id="confirmMenuTpl">
-    <div class="overlay" id="confirmOverlay">
-      <div class="dialog">
-        <div style="font-weight:900;margin-bottom:10px">Retour au menu</div>
-        <div style="margin-bottom:12px">Êtes-vous sûr de vouloir quitter la partie en cours ?</div>
-        <div style="display:flex;gap:8px;justify-content:center">
-          <button id="confirmYes" class="primary">Oui</button>
-          <button id="confirmNo" class="ghost">Non</button>
-        </div>
-      </div>
-    </div>
-  </template>
-
-  <template id="finishedTpl">
-    <div class="overlay">
-      <div class="dialog">
-        <div style="font-weight:900;margin-bottom:8px">Félicitations</div>
-        <div id="finalText" style="margin-bottom:8px"></div>
-        <div style="display:flex;gap:8px;justify-content:center">
-          <button id="btnBackToMenu" class="primary">Retour au menu</button>
-        </div>
-      </div>
-    </div>
-  </template>
-
-  <script>
-  // Paramètres
-  let targetCorrect = parseInt(localStorage.getItem('targetCorrect') || '20', 10);
-  let wrongExtraSec = parseInt(localStorage.getItem('wrongExtraSec') || '2', 10); // seconds, min 1
-
-  // Durées (ms)
-  const GOOD_FEEDBACK_MS = 700;      // délai après bonne réponse
-  function getErrorExtraMs(){ return Math.max(1, parseInt(wrongExtraSec,10)||2) * 1000; }
-  function getErrorDurations(){ const extra = getErrorExtraMs(); return { highlight: 1800 + extra, fallback: 1200 + extra }; }
-
-  // État du jeu
-  let correctCount = 0;
-  let totalCount = 0;
-  let consecutiveCorrect = 0;
-  let optionsCount = 2;
-  let currentAnswer = null; // toujours un nombre (0..100)
-  let locked = false;
-  let currentMode = null; // 'C2L' ou 'L2C' ou 'TRAIN' ou null
-
-  // Plage de nombres
-  let rangeSettings = (function(){
-    // read saved settings safely
-    let raw = null;
-    try { raw = JSON.parse(localStorage.getItem('numberRange') || 'null'); } catch(e){ raw = null; }
-    return raw || { type: 'range', min: 0, max: 100, onlyTens: false, name: '0-100' };
-  })();
-
-  function normalizeRangeSettings(){
-    if(!rangeSettings) rangeSettings = { type: 'range', min: 0, max: 100, onlyTens:false, name:'0-100' };
-    // handle tens preset
-    if(rangeSettings.type === 'tens' || rangeSettings.onlyTens){ rangeSettings.type = 'tens'; rangeSettings.onlyTens = true; rangeSettings.min = 10; rangeSettings.max = 100; rangeSettings.name = 'dizaines'; return; }
-    // coerce numeric bounds and clamp
-    const minVal = Number.isFinite(Number(rangeSettings.min)) ? Math.floor(Number(rangeSettings.min)) : 0;
-    const maxVal = Number.isFinite(Number(rangeSettings.max)) ? Math.floor(Number(rangeSettings.max)) : 100;
-    rangeSettings.min = Math.max(0, Math.min(100, minVal));
-    rangeSettings.max = Math.max(0, Math.min(100, maxVal));
-    // swap reversed bounds; a one-number range (for example 7–7) is valid.
-    if(rangeSettings.min > rangeSettings.max) { const t = rangeSettings.min; rangeSettings.min = rangeSettings.max; rangeSettings.max = t; }
-    rangeSettings.name = rangeSettings.name || `${rangeSettings.min}-${rangeSettings.max}`;
-  }
-  let allowedNumbers = [];
-
-  // Entraînement state
-  let trainIndex = 0;
-  let trainTimer = null;
-
-  // DOM
-  const scoreEl = document.getElementById('score');
-  const mainMenu = document.getElementById('mainMenu');
-  const gameArea = document.getElementById('gameArea');
-  const numberEl = document.getElementById('number');
-  const wordEl = document.getElementById('word');
-  const optionsEl = document.getElementById('options');
-  const btnHelp = document.getElementById('btnHelp');
-  const btnMenu = document.getElementById('btnMenu');
-
-  // range UI
-  const openRangeMenu = document.getElementById('openRangeMenu');
-  const rangeMenu = document.getElementById('rangeMenu');
-  const rangeButtons = document.getElementById('rangeButtons');
-  const btnTens = document.getElementById('btnTens');
-  const btnAll = document.getElementById('btnAll');
-  const customMin = document.getElementById('customMin');
-  const customMax = document.getElementById('customMax');
-  const btnCustomSet = document.getElementById('btnCustomSet');
-  const btnRangeBack = document.getElementById('btnRangeBack');
-
-  // other options UI
-  const openOtherMenu = document.getElementById('openOtherMenu');
-  const otherMenu = document.getElementById('otherMenu');
-  const targetCorrectInput = document.getElementById('targetCorrect');
-  const wrongSecInput = document.getElementById('wrongSec');
-  const btnOtherSave = document.getElementById('btnOtherSave');
-  const btnOtherBack = document.getElementById('btnOtherBack');
-
-  // voice UI elements
-  const openVoiceMenu = document.getElementById('openVoiceMenu');
-  const voiceMenu = document.getElementById('voiceMenu');
-  const voiceSelect = document.getElementById('voiceSelect');
-  const rateRange = document.getElementById('rateRange');
-  const volumeRange = document.getElementById('volumeRange');
-  const rateVal = document.getElementById('rateVal');
-  const volumeVal = document.getElementById('volumeVal');
-  const btnPlayRandom = document.getElementById('btnPlayRandom');
-  const btnVoiceBack = document.getElementById('btnVoiceBack');
-
-  // training UI
-  const openTraining = document.getElementById('openTraining');
-
-  // TTS état
-  let chosenVoice = null; // objet voix
-  let chosenVoiceName = localStorage.getItem('ttsVoiceName') || null;
-  // répéter en mode entraînement ? (true = répéter deux fois)
-  let repeatTraining = (localStorage.getItem('repeatTraining') !== '0');
-  // default rate / volume
-  rateRange.value = localStorage.getItem('ttsRate') || 0.95;
-  volumeRange.value = localStorage.getItem('ttsVolume') || 1.0;
-  rateVal && (rateVal.textContent = parseFloat(rateRange.value).toFixed(2));
-  volumeVal && (volumeVal.textContent = parseFloat(volumeRange.value).toFixed(2));
-
-  // robust getVoices
-  function getVoices(){ try{ if(window.speechSynthesis && typeof window.speechSynthesis.getVoices==='function'){ const v=window.speechSynthesis.getVoices(); return Array.isArray(v)?v:Array.from(v||[]); } }catch(e){} return []; }
-
-  // populate select with French voices only
-  function populateVoiceList(){
-    const voices = getVoices();
-    const fr = voices.filter(v => v && v.lang && /^fr/i.test(v.lang));
-    // clear
-    voiceSelect.innerHTML = '';
-    if(fr.length === 0){
-      const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'Aucune voix française trouvée'; voiceSelect.appendChild(opt); return;
-    }
-    fr.forEach(v => {
-      const opt = document.createElement('option'); opt.value = v.name; opt.textContent = `${v.name} — ${v.lang}`; voiceSelect.appendChild(opt);
-    });
-    // restore saved choice or prefer 'Amélie'
-    if(chosenVoiceName === '__mute__') { voiceSelect.value = '__mute__'; chosenVoice = null; return; }
-    if(chosenVoiceName){
-      const found = Array.from(voiceSelect.options).find(o => o.value === chosenVoiceName);
-      if(found) { voiceSelect.value = chosenVoiceName; chosenVoice = fr.find(v => v.name === chosenVoiceName) || null; return; }
-    }
-    const ami = fr.find(v => /am[eé]lie/i.test(v.name));
-    if(ami){ voiceSelect.value = ami.name; chosenVoice = ami; chosenVoiceName = ami.name; localStorage.setItem('ttsVoiceName', chosenVoiceName); return; }
-    voiceSelect.value = fr[0].name; chosenVoice = fr[0]; chosenVoiceName = fr[0].name; localStorage.setItem('ttsVoiceName', chosenVoiceName);
-  }
-
-  // ensure voices loaded
-  function ensureVoicesLoaded(){
-    populateVoiceList();
-    if('speechSynthesis' in window){
-      window.speechSynthesis.onvoiceschanged = populateVoiceList;
-    }
-    // polling fallback
-    let attempts = 0; const maxAttempts = 12; const interval = setInterval(()=>{
-      attempts++; populateVoiceList();
-      if(voiceSelect.options.length>0 || attempts>=maxAttempts) clearInterval(interval);
-    },200);
-  }
-
-  ensureVoicesLoaded();
-
-  // speak using chosenVoice and settings; respect "Muet"
-  function speak(text){
-    if(!('speechSynthesis' in window)) return;
-    if(chosenVoiceName === '__mute__') return; // silent
-    try{
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = parseFloat(rateRange.value) || 0.95;
-      u.volume = parseFloat(volumeRange.value) || 1.0;
-      u.pitch = 1.05;
-      if(chosenVoice) u.voice = chosenVoice;
-      u.lang = chosenVoice && chosenVoice.lang ? chosenVoice.lang : 'fr-FR';
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-    } catch(e){ console.warn('TTS error',e); }
-  }
-
-  function speakRandomPraise(){
-    const praises = ['Très bien','Super','Bravo','Excellent','Bien joué','Formidable','Parfait'];
-    const p = praises[Math.floor(Math.random()*praises.length)];
-    // ajoute une courte variation vocale
-    speak(p + '.');
-  }
-
-  // utilitaires
-  function numberToWords(n){ if(n<0||n>100) return String(n); const units=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize']; const tens=['','', 'vingt','trente','quarante','cinquante','soixante']; if(n<=16) return units[n]; if(n<20) return 'dix-'+units[n-10]; if(n<70){ const t=Math.floor(n/10); const u=n%10; if(u===0) return tens[t]; if(u===1&&t!==8) return tens[t]+'-et-un'; return tens[t]+'-'+units[u]; } if(n<80) return 'soixante-'+numberToWords(n-60); if(n<100){ if(n===80) return 'quatre-vingts'; return 'quatre-vingt-'+numberToWords(n-80); } if(n===100) return 'cent'; return String(n); }
-  function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } }
-
-  // generate options from allowedNumbers
-  function generateOptions(correct,count){
-    const pool = allowedNumbers.slice();
-    const set = new Set([correct]);
-    const idx = pool.indexOf(correct);
-    if(idx !== -1) pool.splice(idx,1);
-    while(set.size < Math.min(count, allowedNumbers.length)){
-      if(pool.length === 0) break;
-      const v = pool[Math.floor(Math.random()*pool.length)]; set.add(v); const i = pool.indexOf(v); if(i!==-1) pool.splice(i,1);
-    }
-    while(set.size < count){ const v = Math.floor(Math.random()*101); if(!set.has(v)) set.add(v); }
-    const arr = Array.from(set); shuffle(arr); return arr;
-  }
-
-  // compute allowedNumbers from rangeSettings
-  function computeAllowedNumbers(){
-    if(rangeSettings.type === 'tens' || rangeSettings.onlyTens){ allowedNumbers = []; for(let k=10;k<=100;k+=10) allowedNumbers.push(k); }
-    else { const min = Math.max(0, Math.min(100, Math.floor(rangeSettings.min))); const max = Math.max(0, Math.min(100, Math.floor(rangeSettings.max))); allowedNumbers = []; for(let x=min;x<=max;x++) allowedNumbers.push(x); }
-    if(allowedNumbers.length === 0){ allowedNumbers = [1,2,3]; }
-  }
-
-  // affichage score
-  function updateScore(){ scoreEl.textContent = `${correctCount} / ${totalCount}`; }
-
-  // affiche la plage active dans le menu principal
-  function getRangeLabel(){
-    if(!rangeSettings) return '1–100';
-    if(rangeSettings.type === 'tens' || rangeSettings.onlyTens) return 'Dizaines (10,20,...,100)';
-    if(rangeSettings.type === 'range') return `${rangeSettings.min}–${rangeSettings.max}`;
-    // fallback
-    return rangeSettings.name || '1–100';
-  }
-  function updateActiveRangeDisplay(){
-    const el = document.getElementById('activeRange');
-    if(!el) return;
-    el.textContent = 'Plage : ' + getRangeLabel();
-  }
-
-  // menu
-  function showMenu(){ stopTraining(); window.speechSynthesis && window.speechSynthesis.cancel(); currentMode=null; mainMenu.style.display='flex'; gameArea.style.display='none'; voiceMenu.style.display='none'; rangeMenu.style.display='none'; otherMenu.style.display='none'; updateScore(); updateActiveRangeDisplay(); }
-
-  // démarrer une partie dans le mode demandé
-  function startGame(mode){ stopTraining(); computeAllowedNumbers(); currentMode=mode; correctCount=0; totalCount=0; consecutiveCorrect=0; optionsCount=2; mainMenu.style.display='none'; gameArea.style.display = 'flex'; updateScore(); showQuestion(); }
-
-  // Adjust font size of #number to ensure it fits on one line when content is long
-  function adjustNumberFont(){ const el = numberEl; el.style.whiteSpace = 'nowrap'; el.style.fontSize = ''; requestAnimationFrame(()=>{ const parentWidth = el.parentElement ? el.parentElement.clientWidth : el.clientWidth; if(parentWidth <= 0) return; const avail = Math.max(20, Math.floor(parentWidth * 0.92)); let computed = window.getComputedStyle(el).fontSize; let fontSize = parseFloat(computed) || 64; const minSize = 18; let safety = 0; while(el.scrollWidth > avail && fontSize > minSize && safety < 40){ fontSize = Math.max(minSize, Math.floor(fontSize * 0.92)); el.style.fontSize = fontSize + 'px'; safety++; } }); }
-
-  // montrer question adaptée au mode
-  function showQuestion(){ computeAllowedNumbers(); if(correctCount>=targetCorrect){ finish(); return; } if(allowedNumbers.length === 0){ alert('La plage choisie ne contient aucun nombre. Retour au menu.'); showMenu(); return; } locked=false; const n = allowedNumbers[Math.floor(Math.random()*allowedNumbers.length)]; currentAnswer=n; optionsEl.innerHTML=''; if(currentMode==='C2L'){ numberEl.textContent = n; wordEl.textContent = ' '; const choices = generateOptions(n, optionsCount); choices.forEach(num=>{ const b=document.createElement('button'); b.className='option'; b.type='button'; b.textContent=numberToWords(num); b.dataset.val=String(num); b.addEventListener('click', onOptionClicked); optionsEl.appendChild(b); }); } else if(currentMode==='L2C'){ numberEl.textContent = numberToWords(n); wordEl.textContent = ' '; const choices = generateOptions(n, optionsCount); choices.forEach(num=>{ const b=document.createElement('button'); b.className='option'; b.type='button'; b.textContent=String(num); b.dataset.val=String(num); b.addEventListener('click', onOptionClicked); optionsEl.appendChild(b); }); } // adapt font now that content is set
-    adjustNumberFont();
-    updateScore(); }
-
-  // gestion du clic selon mode (les dataset.val sont toujours des nombres)
-  function onOptionClicked(e){ if(locked) return; locked=true; const btn=e.currentTarget; const chosen=Number(btn.dataset.val); totalCount++; updateScore(); if(chosen===currentAnswer){ correctCount++; updateScore(); consecutiveCorrect++; if(consecutiveCorrect>=2 && optionsCount<4){ optionsCount=Math.min(4, optionsCount+1); consecutiveCorrect=0; } btn.classList.add('highlight-blink'); speakRandomPraise(); setTimeout(()=>{ btn.classList.remove('highlight-blink'); showQuestion(); }, GOOD_FEEDBACK_MS); } else { consecutiveCorrect=0; optionsCount=Math.max(2, optionsCount-1); btn.classList.add('wrong'); const correctWords = numberToWords(currentAnswer); speak(`Non, c'était ${correctWords}.`); const childBtns = Array.from(optionsEl.children); const good = childBtns.find(b=>Number(b.dataset.val)===currentAnswer); const errs = getErrorDurations(); if(good){ good.classList.add('highlight-blink'); setTimeout(()=>{ good.classList.remove('highlight-blink'); btn.classList.remove('wrong'); showQuestion(); }, errs.highlight); } else { setTimeout(()=>{ btn.classList.remove('wrong'); showQuestion(); }, errs.fallback); } } }
-
-  // fin de partie -> retour au menu principal (comme demandé)
-  function finish(){ const tpl = document.getElementById('finishedTpl'); const clone = tpl.content.cloneNode(true); const overlay = clone.querySelector('.overlay'); const finalText = clone.querySelector('#finalText'); finalText.textContent = `Score final : ${correctCount} / ${totalCount}`; document.body.appendChild(overlay); speak(`Félicitations. Vous avez obtenu ${correctCount} réponses justes.`); overlay.querySelector('#btnBackToMenu').addEventListener('click', ()=>{ overlay.remove(); showMenu(); }); }
-
-  // navigation menu principal depuis la partie (avec confirmation)
-  function askConfirmMenu(){ const tpl = document.getElementById('confirmMenuTpl'); const clone = tpl.content.cloneNode(true); const overlay = clone.querySelector('#confirmOverlay'); document.body.appendChild(overlay); overlay.querySelector('#confirmYes').addEventListener('click', ()=>{ overlay.remove(); showMenu(); }); overlay.querySelector('#confirmNo').addEventListener('click', ()=>{ overlay.remove(); }); }
-
-  // voice menu handlers
-  openVoiceMenu.addEventListener('click', ()=>{ voiceMenu.style.display = 'flex'; populateVoiceList(); });
-  btnVoiceBack.addEventListener('click', ()=>{ voiceMenu.style.display = 'none'; });
-
-  // range menu handlers
-  openRangeMenu.addEventListener('click', ()=>{ rangeButtons.innerHTML = ''; for(let start=0; start<=90; start+=10){ const end = start + (start===90?10:9); const btn = document.createElement('button'); btn.textContent = `${start}–${end}`; btn.addEventListener('click', ()=>{ setRange({ type: 'range', min: start, max: end, onlyTens:false, name:`${start}-${end}` }); rangeMenu.style.display = 'none'; }); rangeButtons.appendChild(btn); } rangeMenu.style.display = 'flex'; });
-  btnTens.addEventListener('click', ()=>{ setRange({ type: 'tens', min: 10, max: 100, onlyTens:true, name: 'dizaines' }); rangeMenu.style.display = 'none'; });
-  btnAll.addEventListener('click', ()=>{ setRange({ type: 'range', min: 0, max: 100, onlyTens:false, name: '0-100' }); rangeMenu.style.display = 'none'; });
-  btnCustomSet.addEventListener('click', ()=>{ const min = Math.max(0, Math.min(100, parseInt(customMin.value,10)||0)); const max = Math.max(0, Math.min(100, parseInt(customMax.value,10)||0)); if(min>max){ alert('Le minimum doit être inférieur ou égal au maximum.'); return; } setRange({ type: 'range', min, max, onlyTens:false, name:`${min}-${max}` }); rangeMenu.style.display='none'; });
-  btnRangeBack.addEventListener('click', ()=>{ rangeMenu.style.display='none'; });
-  function setRange(settings){ rangeSettings = settings; localStorage.setItem('numberRange', JSON.stringify(rangeSettings)); computeAllowedNumbers(); updateActiveRangeDisplay(); }
-
-  // other options handlers
-  openOtherMenu.addEventListener('click', ()=>{ targetCorrectInput.value = parseInt(localStorage.getItem('targetCorrect') || targetCorrect, 10); wrongSecInput.value = parseInt(localStorage.getItem('wrongExtraSec') || wrongExtraSec, 10); // set repeat checkbox
-    const chk = document.getElementById('repeatTrainingChk'); if(chk) chk.checked = (localStorage.getItem('repeatTraining') !== '0'); otherMenu.style.display = 'flex'; });
-  btnOtherSave.addEventListener('click', ()=>{ const t = Math.max(1, Math.min(100, parseInt(targetCorrectInput.value,10)||20)); const w = Math.max(1, Math.min(30, parseInt(wrongSecInput.value,10)||2)); targetCorrect = t; wrongExtraSec = w; localStorage.setItem('targetCorrect', String(targetCorrect)); localStorage.setItem('wrongExtraSec', String(wrongExtraSec)); // save repeat setting
-    const chk2 = document.getElementById('repeatTrainingChk'); if(chk2){ repeatTraining = !!chk2.checked; localStorage.setItem('repeatTraining', repeatTraining ? '1' : '0'); } otherMenu.style.display = 'none'; });
-  btnOtherBack.addEventListener('click', ()=>{ otherMenu.style.display = 'none'; });
-
-  // when user selects a voice
-  voiceSelect.addEventListener('change', ()=>{ chosenVoiceName = voiceSelect.value; localStorage.setItem('ttsVoiceName', chosenVoiceName); if(chosenVoiceName === '__mute__'){ chosenVoice = null; return; } const all = getVoices(); chosenVoice = all.find(v=>v.name===chosenVoiceName) || null; });
-  rateRange.addEventListener('input', ()=>{ rateVal.textContent = parseFloat(rateRange.value).toFixed(2); localStorage.setItem('ttsRate', rateRange.value); });
-  volumeRange.addEventListener('input', ()=>{ volumeVal.textContent = parseFloat(volumeRange.value).toFixed(2); localStorage.setItem('ttsVolume', volumeRange.value); });
-  btnPlayRandom.addEventListener('click', ()=>{ const n=Math.floor(Math.random()*100)+1; speak(numberToWords(n)); });
-
-  // training handlers
-  openTraining.addEventListener('click', ()=>{ // compute allowedNumbers from settings and start
-    computeAllowedNumbers(); trainIndex = 0; currentMode = 'TRAIN'; mainMenu.style.display='none'; gameArea.style.display = 'flex'; showTrainingStep(); });
-
-  function showTrainingStep(){ if(currentMode !== 'TRAIN') return; if(trainIndex >= allowedNumbers.length){ const tpl = document.getElementById('finishedTpl'); const clone = tpl.content.cloneNode(true); const overlay = clone.querySelector('.overlay'); document.body.appendChild(overlay); overlay.querySelector('#btnBackToMenu').addEventListener('click', ()=>{ overlay.remove(); stopTraining(); showMenu(); }); return; } const n = allowedNumbers[trainIndex]; currentAnswer = n; optionsEl.innerHTML = ''; numberEl.textContent = n; wordEl.textContent = numberToWords(n);
-    // speak according to setting: either twice (2s apart) or once
-    if(repeatTraining){
-      speak(numberToWords(n));
-      trainTimer = setTimeout(()=>{
-        speak(numberToWords(n));
-        trainTimer = setTimeout(()=>{ trainIndex++; showTrainingStep(); }, 2000);
-      }, 2000);
-    } else {
-      speak(numberToWords(n));
-      trainTimer = setTimeout(()=>{ trainIndex++; showTrainingStep(); }, 2000);
-    } }
-
-  function stopTraining(){ if(trainTimer){ clearTimeout(trainTimer); trainTimer = null; } }
-
-  // événements UI quiz
-  document.getElementById('modeC2L').addEventListener('click', ()=> startGame('C2L'));
-  document.getElementById('modeL2C').addEventListener('click', ()=> startGame('L2C'));
-  btnHelp.addEventListener('click', ()=>{ if(!currentMode) return; if(currentMode==='C2L'){ speak(numberToWords(currentAnswer)); } else if(currentMode==='L2C'){ speak(numberToWords(currentAnswer)); } else if(currentMode==='TRAIN'){ const n = allowedNumbers[trainIndex] || null; if(n) speak(numberToWords(n)); } });
-  btnMenu.addEventListener('click', ()=>{ askConfirmMenu(); });
-
-  btnVoiceBack && btnVoiceBack.addEventListener('click', ()=>{ voiceMenu.style.display='none'; });
-
-  // keyboard accessibility
-  document.addEventListener('keydown', e=>{ if((e.key===' '||e.key==='Enter') && document.activeElement === document.body){ const f=optionsEl.querySelector('.option'); if(f) f.click(); } });
-
-  // adjust font on resize when visible
-  window.addEventListener('resize', ()=>{ if(gameArea.style.display!=='none'){ adjustNumberFont(); } });
-
-  // initialize saved voice settings (and attempt to bind chosenVoice)
-  (function initVoiceSettings(){ if(localStorage.getItem('ttsRate')) rateRange.value = localStorage.getItem('ttsRate'); if(localStorage.getItem('ttsVolume')) volumeRange.value = localStorage.getItem('ttsVolume'); rateVal && (rateVal.textContent = parseFloat(rateRange.value).toFixed(2)); volumeVal && (volumeVal.textContent = parseFloat(volumeRange.value).toFixed(2)); ensureVoicesLoaded(); setTimeout(()=>{ const all = getVoices(); if(all.length>0){ populateVoiceList(); if(chosenVoiceName){ if(chosenVoiceName==='__mute__'){ chosenVoice = null; } else chosenVoice = all.find(v=>v.name===chosenVoiceName) || chosenVoice; } } }, 400); })();
-
-  // --- dynamic fitting for the large number element ---
-  (function(){
-    function fitNumberElement(){
-      const el = numberEl;
-      if(!el) return;
-      // try single-line fit first
-      el.style.whiteSpace = 'nowrap';
-      el.style.fontSize = '';
-      requestAnimationFrame(()=>{
-        const parentWidth = el.parentElement ? el.parentElement.clientWidth : el.clientWidth;
-        if(parentWidth <= 0) return;
-        let computed = window.getComputedStyle(el).fontSize;
-        let fontSize = parseFloat(computed) || Math.min(64, Math.floor(parentWidth * 0.12));
-        const minSize = 20;
-        let safety = 0;
-        while(el.scrollWidth > parentWidth * 0.95 && fontSize > minSize && safety < 80){
-          fontSize = Math.max(minSize, Math.floor(fontSize * 0.92));
-          el.style.fontSize = fontSize + 'px';
-          safety++;
-        }
-        // if still too wide, allow wrapping and reduce further
-        if(el.scrollWidth > parentWidth * 0.95){
-          el.style.whiteSpace = 'normal';
-          safety = 0;
-          while(el.scrollWidth > parentWidth * 0.95 && fontSize > minSize && safety < 80){
-            fontSize = Math.max(minSize, Math.floor(fontSize * 0.92));
-            el.style.fontSize = fontSize + 'px';
-            safety++;
-          }
-        }
-      });
-    }
-    // observe content changes on the number element
-    try{
-      const observer = new MutationObserver(()=> fitNumberElement());
-      observer.observe(numberEl, { childList: true, characterData: true, subtree: true });
-      window.addEventListener('resize', fitNumberElement);
-      // also call once to initialize
-      setTimeout(fitNumberElement,50);
-    }catch(e){ /* fallback: do nothing */ }
-  })();
-
-  // initial compute allowedNumbers
-  normalizeRangeSettings();
-  computeAllowedNumbers();
-  // initial state
-  // attempt to load the optional logo (logo.png) placed next to index.html
-  function loadLogo(){
-    const img = document.getElementById('logoImg');
-    if(!img) return;
-    try{
-      const probe = new Image();
-      probe.onload = ()=>{ img.style.display = 'block'; };
-      probe.onerror = ()=>{ img.style.display = 'none'; };
-      // start loading
-      probe.src = img.src;
-      // also set a timeout fallback in case of slow file system
-      setTimeout(()=>{ if(!probe.complete) { /* leave img hidden until load completes */ } }, 800);
-    }catch(e){ /* ignore */ }
-  }
-  loadLogo();
-  // Block browser-level zoom gestures while keeping ordinary vertical scrolling and controls usable.
-  document.addEventListener('gesturestart', e => e.preventDefault(), { passive:false });
-  document.addEventListener('gesturechange', e => e.preventDefault(), { passive:false });
-  let lastTouchEnd = 0;
-  document.addEventListener('touchend', e => {
-    const now = Date.now();
-    if (now - lastTouchEnd < 300) e.preventDefault();
-    lastTouchEnd = now;
-  }, { passive:false });
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(error => console.warn('Service worker non enregistré', error)));
-  }
-  showMenu();
-  </script>
-</body>
-</html>
+<svg style="position:absolute" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol id="reload" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 8a9 9 0 0 1 16.8 2M20 16a9 9 0 0 1-16.8-2"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.8 2.1 1.1 2.8-.6 2 3.5-2 2.1v2.2l2 2.1-2 3.5-2.8-.6-2.1 1.1L14 22h-4l-.7-2.8-2.1-1.1-2.8.6-2-3.5 2-2.1v-2.2l-2-2.1 2-3.5 2.8.6 2.1-1.1Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+<symbol id="hear" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 5q6 7 0 14"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="M2 11l10-9 10 9M5 9v12h5v-6h4v6h5V9"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path fill="#ffca39" stroke="#fff9cd" d="M12 0Q14 10 23 12Q14 14 12 24Q10 14 1 12Q10 10 12 0"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="cloud" viewBox="0 0 250 90"><path fill="#fff" d="M28 86C-8 85-1 48 30 55C35 28 54 18 79 27C99-15 162-4 169 39C198 25 218 41 218 59C249 49 259 87 223 87Z"/></symbol>
+</defs></svg>
+<div class="land" aria-hidden="true">
+<svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg><svg><use href="#cloud"/></svg>
+<div></div>
+</div>
+<main>
+<section id="home">
+<header>
+<button id="install" aria-label="Installer" hidden><svg><use href="#download"/></svg><span>Installer</span></button>
+<button id="update" aria-label="Mise à jour"><svg><use href="#reload"/></svg><span>Mise à jour</span></button>
+<button id="players" hidden><img alt=""><span></span><small>Joueurs</small><svg><use href="#next"/></svg></button>
+<button id="sound" aria-label="Couper le son"><svg><use href="#hear"/></svg></button>
+<button id="settings" aria-label="Réglages"><svg><use href="#gear"/></svg></button>
+</header>
+<div id="account" hidden>
+<div class="cover">
+<h1>Les nombres<span>de <b>1</b> à <strong>10 000</strong></span></h1>
+<div class="medal"><img alt="" id="portrait"><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg></div>
+</div>
+<div class="profileCard panel">
+<form id="playerForm">
+<h2 id="profileTitle">Crée ton profil</h2>
+<label for="firstName">Ton prénom</label>
+<input id="firstName" required maxlength="24" autocomplete="given-name" placeholder="Ton prénom">
+<fieldset><legend>Ton avatar</legend><div id="avatars"></div></fieldset>
+<div class="row"><button id="cancelEdit" type="button" hidden>Retour</button><button class="primary" id="continue">Continuer</button></div>
+</form>
+<div id="roster" hidden>
+<h2>Qui joue ?</h2>
+<div id="playerList"></div>
+<button id="add" class="primary">+ Ajouter un joueur</button>
+<button id="return">Retour au jeu</button>
+</div>
+<div id="manage" hidden>
+<h2 id="identity"></h2>
+<div id="stats"></div>
+<button id="edit">Modifier mon profil</button>
+<button id="reset">Effacer mes résultats</button>
+<button id="delete">Supprimer le profil</button>
+<button id="allPlayers" class="primary">Retour aux joueurs</button>
+</div>
+</div>
+</div>
+<div class="menu" hidden>
+<div class="brand">
+<img src="fox.svg" alt="" draggable="false" id="fox">
+<h1>Les nombres<span>de <b>1</b> à <strong>10 000</strong></span></h1>
+<svg><use href="#spark"/></svg><svg><use href="#spark"/></svg><svg><use href="#spark"/></svg>
+</div>
+<div class="tiles">
+<button data-game="read" class="sky">
+<svg class="art" viewBox="0 0 100 100" aria-hidden="true">
+<g transform="rotate(13 52 50)"><rect x="27" y="12" width="57" height="74" rx="11" fill="#4986cb" stroke="#2562a8" stroke-width="3"/><rect x="29" y="13" width="53" height="65" rx="9" fill="#79b5fa"/></g>
+<g transform="rotate(-10 41 54)"><rect x="10" y="18" width="60" height="74" rx="11" fill="#70bdf2" stroke="#2866aa" stroke-width="3"/><rect x="10" y="15" width="60" height="71" rx="11" fill="#fffdfa" stroke="#2866aa" stroke-width="3"/><text x="40" y="65" text-anchor="middle" fill="#3484d7" font-size="44">12</text></g>
+<use href="#spark" x="67" y="5" width="28" height="28"/></svg>
+<span>Chiffres en lettres<small>12 <i>→</i> douze</small></span><i><svg><use href="#next"/></svg></i></button>
+<button data-game="write" class="honey">
+<svg class="art" viewBox="0 0 100 100" aria-hidden="true">
+<g transform="rotate(7 53 50)"><rect x="10" y="14" width="78" height="74" rx="12" fill="#e88a31" stroke="#b65c21" stroke-width="3"/>
+<rect x="10" y="10" width="78" height="71" rx="12" fill="#ffb534" stroke="#b65c21" stroke-width="3"/>
+<rect x="18" y="18" width="62" height="55" rx="6" fill="#fff9da" stroke="#f59a31" stroke-width="3"/>
+<text x="49" y="59" font-size="38" text-anchor="middle" fill="#e57a21">Ab</text></g>
+<use href="#spark" x="1" y="2" width="23" height="23"/></svg>
+<span>Lettres en chiffres<small>douze <i>→</i> 12</small></span><i><svg><use href="#next"/></svg></i></button>
+<button data-game="spell" class="pink">
+<svg class="art" viewBox="0 0 100 100" aria-hidden="true">
+<g transform="rotate(-8 45 52)" stroke-linejoin="round"><rect x="10" y="19" width="61" height="72" rx="9" fill="#f589a7" stroke="#bb4c72" stroke-width="3"/><rect x="10" y="14" width="61" height="71" rx="9" fill="#fffaf4" stroke="#bb4c72" stroke-width="3"/>
+<path d="M23 33h31M23 47h18M23 61h11" stroke-linecap="round" stroke-width="5" stroke="#ef9cb6"/></g>
+<g transform="rotate(34 66 44)" stroke="#ae5228" stroke-width="3" stroke-linejoin="round"><path fill="#ffc638" d="M56 19h21v50L66 86 56 69Z"/><path stroke="#fff28c" d="M62 27v39"/><path fill="#ffecd0" d="M56 69h21L66 86Z"/><path fill="#673744" stroke="none" d="M61 78h10l-5 8Z"/><rect x="56" y="4" width="21" height="22" rx="6" fill="#ff7f94"/><rect x="55" y="18" width="23" height="9" rx="2" fill="#c6eceb"/></g></svg>
+<span>Orthographe<small>Choisis la bonne écriture</small></span><i><svg><use href="#next"/></svg></i></button>
+<button data-game="train" class="mint">
+<svg class="art" viewBox="0 0 100 100" aria-hidden="true">
+<g transform="rotate(9 50 50)" stroke="#16776e" stroke-width="3">
+<path fill="#4bcda9" d="M10 62V48C10-4 90-4 90 48V62H78V48C78 10 22 10 22 48V62Z"/>
+<path fill="none" stroke="#a3ffe2" stroke-linecap="round" d="M16 42Q22 10 54 15"/>
+<rect x="6" y="51" width="22" height="31" rx="10" fill="#28baa4"/><rect x="73" y="51" width="22" height="31" rx="10" fill="#28baa4"/>
+<rect x="19" y="45" width="16" height="43" rx="8" fill="#79ebbf"/><rect x="65" y="45" width="16" height="43" rx="8" fill="#79ebbf"/>
+<path stroke="#188b7d" fill="none" stroke-linecap="round" stroke-width="4" d="M43 57v9m7-16v23m7-16v9"/></g></svg>
+<span>Entraînement<small>Écoute et répète</small></span><i><svg><use href="#next"/></svg></i></button>
+</div>
+<button id="range"><svg><use href="#sliders"/></svg><span></span><svg><use href="#next"/></svg></button>
+</div>
+</section>
+<section id="game" hidden>
+<div class="bar"><img id="who" alt=""><button id="leave"><svg><use href="#house"/></svg> Menu</button><div class="meter"><div id="fill"></div></div><b id="score"></b></div>
+<div class="board">
+<h2 id="task"></h2>
+<div id="prompt"><span id="question"></span><button id="listen" aria-label="Écouter le nombre"><svg><use href="#hear"/></svg></button></div>
+<div id="choices"></div>
+<div id="feedback" role="status"></div>
+<div id="lesson" hidden>
+<div id="word"></div><div id="cubes" aria-hidden="true"></div>
+<div class="nav"><button id="prev" aria-label="Précédent"><svg><use href="#next"/></svg></button><button id="play"></button><button id="forward" aria-label="Suivant"><svg><use href="#next"/></svg></button></div>
+</div>
+</div>
+</section>
+<section id="finish" class="panel" hidden>
+<img src="fox.svg" width="130" alt=""><h2>Bravo !</h2><p id="result"></p>
+<div id="errors"></div><button id="review" class="primary">Revoir mes erreurs</button>
+<div class="row"><button id="again">Rejouer</button><button id="back">Menu</button></div>
+</section>
+</main>
+<dialog id="ranges">
+<button class="close" aria-label="Fermer">×</button><h2>Choisis tes nombres</h2>
+<div id="presets"></div>
+<form id="custom">
+<label>De <input id="min" required type="number" min="0" max="10000" inputmode="numeric"></label>
+<label>à <input id="max" required type="number" min="0" max="10000" inputmode="numeric"></label>
+<button class="primary">Valider</button>
+</form>
+</dialog>
+<dialog id="options">
+<button class="close" aria-label="Fermer">×</button><h2>Réglages</h2>
+<form id="prefs">
+<label>Voix <select id="voice"><option value="siwis">Siwis · Piper</option><option value="tom">Tom · Piper</option></select></label>
+<label>Vitesse <input type="range" min=".6" max="1.4" step=".05" id="rate"><output id="speed"></output></label>
+<label>Volume <input type="range" min="0" max="1" step=".05" id="volume"><output id="vol"></output></label>
+<button type="button" id="sample"><svg><use href="#hear"/></svg> Écouter un exemple</button>
+<hr>
+<label>Bonnes réponses à atteindre<input type="number" id="target" min="1" max="100" inputmode="numeric" required></label>
+<label>Correction en secondes<input id="delay" type="number" min="1" max="30" inputmode="numeric" required></label>
+<label>Répéter en entraînement<input type="checkbox" id="repeat"></label>
+<label>Encouragements vocaux<input type="checkbox" id="praise"></label>
+<button class="primary">Enregistrer</button>
+</form>
+</dialog>
+<dialog id="confirm">
+<h2></h2><p></p><div class="row"><button class="close">Annuler</button><button id="approve">Confirmer</button></div></dialog>
+<dialog id="quit"><h2>Quitter la partie ?</h2><div class="row"><button class="close primary">Continuer</button><button id="exit">Quitter</button></div></dialog>
+<dialog id="info"><h2></h2><p></p><button class="close primary">D’accord</button></dialog>
+<div id="storageWarning" hidden>Les profils ne seront conservés que pendant cette visite.</div><div id="toast" role="status" hidden></div>
+</body></html>

@@ -1,16 +1,12 @@
 {
-  "name": "Les nombres de 0 à 100",
-  "short_name": "Nombres 0–100",
-  "description": "Un jeu pour apprendre à lire et reconnaître les nombres de 0 à 100.",
-  "lang": "fr",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#f5f7ff",
-  "theme_color": "#5b4bdb",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  "name":"Les nombres de 1 à 10 000",
+  "short_name":"Les nombres",
+  "description":"Lis, écoute et apprends à écrire les nombres avec le petit renard.",
+  "lang":"fr-FR","start_url":"./","scope":"./","display":"standalone",
+  "background_color":"#c3f2ff","theme_color":"#9de2fa",
+  "icons":[
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ]
 }
