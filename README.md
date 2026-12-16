@@ -1,8 +1,8 @@
 # Les nombres de 1 à 10 000
 
-[Ouvrir le jeu](https://girianshiido.github.io/nombres-1-100/)
+[Ouvrir le jeu](https://girianshiido.github.io/1-10000/)
 
-Le nom historique du dépôt permet de conserver le lien et les installations. L'application fonctionne sans serveur applicatif. Au premier lancement, choisir un prénom et l'un des douze portraits. Toucher le prénom en haut de l'accueil pour changer de joueur ou gérer ses résultats. Les profils et les réglages sont conservés dans le stockage local du navigateur sur cet appareil.
+L'application fonctionne sans serveur applicatif. Au premier lancement, choisir un prénom et l'un des douze portraits. Toucher le prénom en haut de l'accueil pour changer de joueur ou gérer ses résultats. Les profils et les réglages sont conservés dans le stockage local du navigateur sur cet appareil.
 
 ## Activités
 
